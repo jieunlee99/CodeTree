@@ -1,16 +1,21 @@
-import java.util.*;
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
 
 public class Main {
+
+    static int N;
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
-        int n = Integer.parseInt(br.readLine());
+        N = Integer.parseInt(br.readLine());
 
-        int[] arr = new int[n];
+        int[] arr = new int[N];
 
         StringTokenizer st = new StringTokenizer(br.readLine());
-        for(int i=0; i<n; i++) {
+        for (int i = 0; i < N; i++) {
             arr[i] = Integer.parseInt(st.nextToken());
         }
 
@@ -19,15 +24,17 @@ public class Main {
         int b = Integer.parseInt(st.nextToken());
 
         long answer = 0;
+        for (int i = 0; i < N; i++) {
 
-        for(int i=0; i<n; i++) {
-            answer++;
-            if(arr[i] > a) {
-                arr[i] -= a;
-                answer += (long) Math.ceil(arr[i]/(double)b);
+            answer++; // 팀장
+            arr[i] -= a;
+
+            if (arr[i] > 0) {
+                answer += (int)Math.ceil(arr[i]/ (double)b);
             }
         }
 
         System.out.println(answer);
     }
+
 }
