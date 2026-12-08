@@ -1,3 +1,4 @@
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -7,11 +8,11 @@ import java.util.StringTokenizer;
 public class Main {
 
     static int N;
-    static int[][] arr, likeFriend;
     static int[] order;
+    static int[][] arr, likeFriend;
 
-    static final int[] dr = { 1, -1, 0, 0 };
-    static final int[] dc = { 0, 0, 1, -1 };
+    static int[] dr = { 1, -1, 0, 0 };
+    static int[] dc = { 0, 0, 1, -1 };
 
     static class Seat implements Comparable<Seat> {
         int r, c;
@@ -27,97 +28,64 @@ public class Main {
 
         @Override
         public int compareTo(Seat s) {
-            if (this.likeCnt == s.likeCnt) {
-                if (this.emptyCnt == s.emptyCnt) {
-                    if (this.r == s.r) {
-                        return this.c - s.c;
-                    }
-                    return this.r - s.r;
-                }
+            // 1. 좋아하는 친구가 많은 순
+            if (this.likeCnt != s.likeCnt) {
+                return s.likeCnt - this.likeCnt;
+            }
+
+            // 2. 인접한 빈칸이 많은 순
+            if (this.emptyCnt != s.emptyCnt) {
                 return s.emptyCnt - this.emptyCnt;
             }
-            return s.likeCnt - this.likeCnt;
-        }
 
+            // 3. 행 번호가 작은 순
+            if (this.r != s.r) {
+                return this.r - s.r;
+            }
+
+            // 4. 열 번호가 작은 순
+            return this.c - s.c;
+        }
     }
 
     public static void main(String[] args) throws IOException {
+
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         N = Integer.parseInt(br.readLine());
 
-        arr = new int[N][N];
-        likeFriend = new int[N * N + 1][4];
         order = new int[N * N];
+        likeFriend = new int[N * N + 1][4];
+        arr = new int[N][N];
 
-        StringTokenizer st;
-        for (int i = 0; i < N * N; i++) {
-            st = new StringTokenizer(br.readLine());
-            // n0 학생이 좋아하는 학생의 번호:n1, n2, n3, n4
+        // 학생은 총 N * N명
+        for (int i = 0; i < N * N; i++) { 
+            StringTokenizer st = new StringTokenizer(br.readLine());
+
             int student = Integer.parseInt(st.nextToken());
-
             order[i] = student;
 
             for (int j = 0; j < 4; j++) {
-                likeFriend[student][j] = Integer.parseInt(st.nextToken());
+                likeFriend[student][j] = Integer.parseInt(st.nextToken()); 
             }
         }
 
+        // 입력 순서대로 학생 배치
         for (int student : order) {
             setSeat(student);
         }
 
-        int answer = calcScore();
-
-        System.out.println(answer);
+        System.out.println(calcScore());
     }
 
-    private static int calcScore() {
-        int sum = 0;
+    static void setSeat(int student) {
 
-        for (int r = 0; r < N; r++) {
-            for (int c = 0; c < N; c++) {
-                int student = arr[r][c];
-
-                int cnt = 0;
-
-                for (int d = 0; d < 4; d++) {
-                    int nr = r + dr[d];
-                    int nc = c + dc[d];
-
-                    if (!inRange(nr, nc)) {
-                        continue;
-                    }
-
-                    if (isLike(student, arr[nr][nc])) {
-                        cnt++;
-                    }
-                }
-
-                if (cnt == 1) {
-                    sum += 1;
-                } else if (cnt == 2) {
-                    sum += 10;
-                } else if (cnt == 3) {
-                    sum += 100;
-                } else if (cnt == 4) {
-                    sum += 1000;
-                }
-            }
-        }
-
-        return sum;
-    }
-
-    private static void setSeat(int student) {
         PriorityQueue<Seat> pq = new PriorityQueue<>();
 
-        // 가능한 자리를 모두 후보로 둔 뒤 가장 우선순위의 자리에 배정
-
         for (int r = 0; r < N; r++) {
             for (int c = 0; c < N; c++) {
 
-                // 이미 배정된 자리
+                // 이미 학생이 배치된 자리
                 if (arr[r][c] != 0) {
                     continue;
                 }
@@ -125,6 +93,7 @@ public class Main {
                 int likeCnt = 0;
                 int emptyCnt = 0;
 
+                // 인접한 네 방향 확인
                 for (int d = 0; d < 4; d++) {
                     int nr = r + dr[d];
                     int nc = c + dc[d];
@@ -144,22 +113,54 @@ public class Main {
             }
         }
 
+        // 우선순위가 가장 높은 자리에 배치
         Seat best = pq.poll();
-
         arr[best.r][best.c] = student;
     }
 
-    private static boolean inRange(int r, int c) {
-        return r >= 0 && r < N && c >= 0 && c < N;
+    static int calcScore() {
+
+        int sum = 0;
+        int[] score = { 0, 1, 10, 100, 1000 };
+
+        for (int r = 0; r < N; r++) {
+            for (int c = 0; c < N; c++) {
+
+                int student = arr[r][c];
+                int cnt = 0;
+
+                for (int d = 0; d < 4; d++) {
+                    int nr = r + dr[d];
+                    int nc = c + dc[d];
+
+                    if (!inRange(nr, nc)) {
+                        continue;
+                    }
+
+                    if (isLike(student, arr[nr][nc])) {
+                        cnt++;
+                    }
+                }
+
+                sum += score[cnt];
+            }
+        }
+
+        return sum;
     }
 
-    private static boolean isLike(int student, int target) {
+    static boolean inRange(int r, int c) {
+        return 0 <= r && r < N && 0 <= c && c < N;
+    }
+
+    static boolean isLike(int student, int target) {
+
         for (int i = 0; i < 4; i++) {
             if (likeFriend[student][i] == target) {
                 return true;
             }
         }
+
         return false;
     }
-
 }
